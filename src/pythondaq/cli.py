@@ -131,7 +131,6 @@ def scan(start, stop, output, repeat, stepsize, port, graph):
     L_STD_V = scanresult[2]
     L_STD_I = scanresult[3]
 
-    # nieuwe CSV-file gemaakt, sinds de "mock-arduino" niet echte metingen zijn
     with open(f"{output}.csv", "w", newline="") as csvfile:
         writer = csv.writer(csvfile)
         writer.writerow(
