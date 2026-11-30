@@ -33,26 +33,42 @@ class UserInterface(QtWidgets.QMainWindow):
         vbox.addWidget(self.plot_widget)
 
         # create horizontal layouts
-        # add horizontal layout to vertical layout
+        # 4 hboxes as I have 8 variables spread over 2 lines
         hbox = QtWidgets.QHBoxLayout()
         vbox.addLayout(hbox)
         hbox2 = QtWidgets.QHBoxLayout()
         vbox.addLayout(hbox2)
+        hbox3 = QtWidgets.QHBoxLayout()
+        vbox.addLayout(hbox3)
+        hbox4 = QtWidgets.QHBoxLayout()
+        vbox.addLayout(hbox4)
 
-        # create widgets
-        # add widgets to horizontal layout
-        clear_button = QtWidgets.QPushButton("Clear")
-        hbox.addWidget(clear_button)
-        add_text_button = QtWidgets.QPushButton("Add text")
-        hbox.addWidget(add_text_button)
-        add_text_button2 = QtWidgets.QPushButton("Hello")
-        hbox.addWidget(add_text_button2)
+        # Start button, doublespin
+        self.starttext = QtWidgets.QLabel("Start")
+        hbox.addWidget(self.starttext)
+        self.startdoublespin = QtWidgets.QDoubleSpinBox()
+        self.startdoublespin.setMinimum(0)
+        hbox.addWidget(self.startdoublespin)
 
-        # second horizontal layout, reserved for quitting
-        close_button = QtWidgets.QPushButton("Quit")
-        hbox2.addWidget(close_button)
+        # Stop button, doublespin
+        self.stoptext = QtWidgets.QLabel("Stop")
+        hbox2.addWidget(self.stoptext)
+        self.stopdoublespin = QtWidgets.QDoubleSpinBox()
+        self.stopdoublespin.setMaximum(3.3)
+        hbox2.addWidget(self.stopdoublespin)
 
-        # slots and signals
+        # Output, text box with save button, save button could be removed as new file name would be read when measurements start
+        self.outputtext = QtWidgets.QLabel("Output")
+        hbox2.addWidget(self.outputtext)
+        self.output_textbox = QtWidgets.QTextEdit()
+        hbox2.addWidget(self.output_textbox)
+        set_output_button = QtWidgets.QPushButton("Set")
+        hbox2.addWidget(set_output_button)
+        set_output_button.clicked.connect(self.set_output)
+
+    @Slot()
+    def set_output(self):
+        self.output = self.output_textbox
 
 
 def main():
