@@ -43,6 +43,15 @@ class UserInterface(QtWidgets.QMainWindow):
         hbox4 = QtWidgets.QHBoxLayout()
         vbox.addLayout(hbox4)
 
+        # Ports button, lijst aan elementen, refreshen met knop
+        self.porttext = QtWidgets.QLabel("Ports")
+        hbox.addWidget(self.porttext)
+        self.portcombobox = QtWidgets.QComboBox()
+        hbox.addWidget(self.portcombobox)
+        set_port_button = QtWidgets.QPushButton("Refresh ports")
+        hbox.addWidget(set_port_button)
+        set_port_button.clicked.connect(self.refresh_ports)
+
         # Start button, doublespin
         self.starttext = QtWidgets.QLabel("Start")
         hbox.addWidget(self.starttext)
@@ -69,6 +78,11 @@ class UserInterface(QtWidgets.QMainWindow):
     @Slot()
     def set_output(self):
         self.output = self.output_textbox
+
+    def refresh_ports(self):
+        for x in range(len(list_resources())):
+            port = ArduinoDevice.get_identification(list_resources()[x])
+            self.portcombobox.addItem(port)
 
 
 def main():

@@ -54,18 +54,15 @@ def list(search):
     help="Allows user to get information of searched devices using a query, instead of requiring the exact name. Default-query is set to avoid errors as a mock-query that no real user would actually look for",
     default="6767676767676767",
 )
-def info(port, queryport):
+def info(port):
     """Gets the complicated code-variant of the identification given with the subcommand list"""
-    if queryport == "6767676767676767":
-        print(ArduinoDevice(port).get_identification())
+    found_devices = list(port)
+    if len(found_devices) == 0:
+        print("No devices found with query")
     else:
-        found_devices = list(queryport)
-        if len(found_devices) == 0:
-            print("No devices found with query")
-        else:
-            print(f"{len(found_devices)} found, idenfication of all found devices:")
-            for x in range(len(found_devices)):
-                print(ArduinoDevice(found_devices[x]).get_identification())
+        print(f"{len(found_devices)} found, idenfication of all found devices:")
+        for x in range(len(found_devices)):
+            print(ArduinoDevice(found_devices[x]).get_identification())
 
 
 @cmd_group.command("scan")
