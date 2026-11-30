@@ -14,13 +14,10 @@ import csv  # noqa: F401
 import numpy as np
 
 # Deze activeren als arduino niet beschikbaar is
-from pythondaq.arduino_device import (
-    ArduinoVISADeviceMock as ArduinoDevice,
-    list_resources,
-)
+# from pythondaq.arduino_device import (ArduinoVISADeviceMock as ArduinoDevice,list_resources,)
 
 # Deze activeren op locatie
-# from pythondaq.arduino_device import ArduinoVISADevice as ArduinoDevice, list_resources
+from pythondaq.arduino_device import ArduinoVISADevice as ArduinoDevice, list_resources
 
 conversie = 1023 / 3.3  # van voltage naar ADC
 

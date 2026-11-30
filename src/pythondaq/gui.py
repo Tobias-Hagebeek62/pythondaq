@@ -66,6 +66,10 @@ class UserInterface(QtWidgets.QMainWindow):
         self.stopdoublespin.setMaximum(3.3)
         hbox2.addWidget(self.stopdoublespin)
 
+        # Stepsize, doublespin
+        self.steptext = QtWidgets.QLabel("Stepsize")
+        hbox3.addWidget(self.steptext)
+
         # Output, text box with save button, save button could be removed as new file name would be read when measurements start
         self.outputtext = QtWidgets.QLabel("Output")
         hbox2.addWidget(self.outputtext)
