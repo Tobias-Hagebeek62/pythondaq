@@ -28,7 +28,6 @@ class UserInterface(QtWidgets.QMainWindow):
         central_widget.setLayout(vbox)
 
         # create textbox
-        # add textbox to vertical layout
         self.plot_widget = pg.PlotWidget()
         vbox.addWidget(self.plot_widget)
 
@@ -69,6 +68,9 @@ class UserInterface(QtWidgets.QMainWindow):
         # Stepsize, doublespin
         self.steptext = QtWidgets.QLabel("Stepsize")
         hbox3.addWidget(self.steptext)
+        self.stepdoublespin = QtWidgets.QDoubleSpinBox()
+        self.stepdoublespin.setMaximum(3.3)
+        hbox3.addWidget(self.stepdoublespin)
 
         # Output, text box with save button, save button could be removed as new file name would be read when measurements start
         self.outputtext = QtWidgets.QLabel("Output")
