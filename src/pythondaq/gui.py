@@ -1,24 +1,34 @@
 import csv
-import math as mt
 import sys
 
-import matplotlib.pyplot as plt
-import numpy as np
 import pyqtgraph as pg
 from PySide6 import QtWidgets
 from PySide6.QtCore import Slot
 
 from pythondaq.arduino_device import list_resources
-from pythondaq.diode_experiment import ArduinoDevice, DiodeExperiment, list_resources
+from pythondaq.diode_experiment import DiodeExperiment
 
 pg.setConfigOption("background", "w")
 pg.setConfigOption("foreground", "k")
 
 
 class UserInterface(QtWidgets.QMainWindow):
+    """Graphical User Interface for Diode experiment
+
+    This class allows the user to run a diode experiment via a Graphical User Interface (GUI).
+    The GUI is user friendly, even for those who don't have as much experience with this experiment
+    Multiple variables in the GUI are automatically set to run with default settings (start,stop,stepsize,repeat,port)
+    For saving, the user is required to manually put in a file name and a directory using the "save measurements" button, where the user will also be notified if the save location is saved by the GUI.
+    Additionally, the save checkbox has to be checked in order to actually save these measurements, otherwise only a plot gets made.
+
+    Subclass of QtWidgets, no argument necessary to run, just type gui in the terminal.
+    """
+
     def __init__(self):
         # initialise the parent class
         super().__init__()
+
+        self.file_name = None
 
         # create central widget
         # set central widget
@@ -76,48 +86,66 @@ class UserInterface(QtWidgets.QMainWindow):
         self.stepdoublespin.setValue(0.0032)
         grid.addWidget(self.stepdoublespin, 2, 4)
 
-        # Output, text box with save button, save button could be removed as new file name would be read when measurements start
-        self.outputtext = QtWidgets.QLabel("Output (.csv)")
+        # Output, button to open dialog, textbox to display current directory
+        self.outputtext = QtWidgets.QLabel("Current output (.csv)")
         grid.addWidget(self.outputtext, 1, 0)
-        self.output_linebox = QtWidgets.QLineEdit()
+        self.output_linebox = QtWidgets.QLabel("No save location set")
         grid.addWidget(self.output_linebox, 1, 1)
-        set_output_button = QtWidgets.QPushButton("Set")
-        grid.addWidget(set_output_button, 1, 2)
-        set_output_button.clicked.connect(self.set_output)
+        self.popup_button = QtWidgets.QPushButton("Set save location")
+        grid.addWidget(self.popup_button, 1, 2)
+        self.popup_button.clicked.connect(self.popup)
 
         # Repeat, spinbox
         self.repeattext = QtWidgets.QLabel("Repeat")
         grid.addWidget(self.repeattext, 2, 0)
         self.repeatspinbox = QtWidgets.QSpinBox()
         self.repeatspinbox.setMinimum(1)
+        self.repeatspinbox.setValue(3)
         grid.addWidget(self.repeatspinbox, 2, 1)
 
-        # Save?, boolean trigger, default to true
-        self.save = "Save"
-        self.save_button = QtWidgets.QPushButton(f"{self.save} (click to toggle)")
+        # Save, checkbox
+        self.save_button = QtWidgets.QCheckBox("Save measurements?")
         grid.addWidget(self.save_button, 2, 2)
-        self.save_button.clicked.connect(self.save_toggle)
 
+        # Scan, pushbutton
         self.scan_button = QtWidgets.QPushButton("Scan")
         grid.addWidget(self.scan_button, 3, 4)
         self.scan_button.clicked.connect(self.scan)
 
     @Slot()
-    def set_output(self):
-        self.output = self.output_linebox
+    def popup(self):
+        # Get the filename selected by the user
+        self.file_name, _ = QtWidgets.QFileDialog.getSaveFileName(
+            filter="CSV files (*.csv)"
+        )
+
+        self.output_linebox.setText("Save location set!")
 
     def refresh_ports(self):
         self.portcombobox.addItems(list_resources())
 
     def save_toggle(self):
         """Hard coded toggle for save or not save the measurements. There is probably a widget for this, but this works as well"""
-        if self.save == "Save":
-            self.save = "Don't save"
+        if self.save_button.isChecked():
+            # Save the data to this file
+            with open(self.file_name, "w", newline="") as csvfile:
+                writer = csv.writer(csvfile)
+                writer.writerow(
+                    [
+                        "Voltage [V]",
+                        "Error Voltage +/-",
+                        "Current [A]",
+                        "Error Current +/-",
+                    ]
+                )
+
+                for a, b, c, d in zip(
+                    self.L_voltage_AVG, self.L_STD_V, self.L_current_AVG, self.L_STD_I
+                ):
+                    writer.writerow([a, b, c, d])
 
         else:
-            self.save = "Save"
-
-        self.save_button.setText(f"{self.save} (click to toggle)")
+            pass
 
     def scan(self):
         selected_port = self.portcombobox.currentText()
@@ -131,33 +159,28 @@ class UserInterface(QtWidgets.QMainWindow):
         )
 
         # copied from run_experiment
-        L_voltage_AVG = measurements[0]
-        L_current_AVG = measurements[1]
-        L_STD_V = measurements[2]
-        L_STD_I = measurements[3]
-
-        plt.errorbar(
-            L_voltage_AVG,
-            L_current_AVG,
-            xerr=L_STD_V,
-            yerr=L_STD_I,
-            label="Errorbars",
-            fmt="",
-            markersize=0,
-        )
+        self.L_voltage_AVG = measurements[0]
+        self.L_current_AVG = measurements[1]
+        self.L_STD_V = measurements[2]
+        self.L_STD_I = measurements[3]
 
         self.plot_widget.plot(
-            L_voltage_AVG, L_current_AVG, pen=None, symbolSize=5, symbol="o"
+            self.L_voltage_AVG, self.L_current_AVG, pen=None, symbolSize=5, symbol="o"
         )
         error_bars = pg.ErrorBarItem(
-            voltage=L_voltage_AVG,
-            current=L_current_AVG,
-            width=2 * L_STD_V,
-            height=2 * L_STD_I,
+            voltage=self.L_voltage_AVG,
+            current=self.L_current_AVG,
+            width=2 * self.L_STD_V,
+            height=2 * self.L_STD_I,
         )
         self.plot_widget.addItem(error_bars)
         self.plot_widget.setLabel("bottom", "Voltage [V]")
         self.plot_widget.setLabel("left", "Current [A]")
+
+        if self.save_button.isChecked():
+            self.save_toggle()
+        else:
+            pass
 
 
 def main():
