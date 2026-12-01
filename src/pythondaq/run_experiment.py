@@ -1,12 +1,8 @@
 import csv
 
 import matplotlib.pyplot as plt
-import numpy as np
 
-from pythondaq.diode_experiment import ArduinoDevice, DiodeExperiment, list_resources
-
-# Deze activeren als geen arduino beschikbaar is
-# device = ArduinoDevice(port="SIM")
+from pythondaq.diode_experiment import DiodeExperiment
 
 measurements = DiodeExperiment(port="ASRL5::INSTR")
 output = measurements.scan(
@@ -61,7 +57,6 @@ def main() -> None:
 
     Function that allows the file to be run via external software, like command prompt. Module can be ran by typing pythondaq in command prompt
     """
-    pass
 
 
 if __name__ == "__main__":
