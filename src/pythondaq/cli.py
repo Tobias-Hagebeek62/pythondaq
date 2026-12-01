@@ -1,12 +1,10 @@
 import csv
-import math as mt
 
 import click
 import matplotlib.pyplot as plt
-import numpy as np
 
 from pythondaq.arduino_device import list_resources
-from pythondaq.diode_experiment import ArduinoDevice, DiodeExperiment, list_resources
+from pythondaq.diode_experiment import ArduinoDevice, DiodeExperiment
 
 conversie = 1023 / 3.3  # van voltage naar ADC
 

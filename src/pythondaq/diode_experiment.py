@@ -3,21 +3,9 @@
 This module allows the user to easily utilize the functions from arduino_device by just having to input the start and stop ADC values, and how many times the experiment needs to be ran before making graphs.
 """
 
-import time  # noqa: F401, I001, RUF100
-
-import pyvisa  # pyright: ignore[reportMissingImports]
-
-import matplotlib.pyplot as plt
-
-import csv  # noqa: F401
-
 import numpy as np
 
-# Deze activeren als arduino niet beschikbaar is
-# from pythondaq.arduino_device import (ArduinoVISADeviceMock as ArduinoDevice,list_resources,)
-
-# Deze activeren op locatie
-from pythondaq.arduino_device import ArduinoVISADevice as ArduinoDevice, list_resources
+from pythondaq.arduino_device import ArduinoVISADevice as ArduinoDevice
 
 conversie = 1023 / 3.3  # van voltage naar ADC
 
