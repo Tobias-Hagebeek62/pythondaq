@@ -11,6 +11,9 @@ from PySide6.QtCore import Slot
 from pythondaq.arduino_device import list_resources
 from pythondaq.diode_experiment import ArduinoDevice, DiodeExperiment, list_resources
 
+pg.setConfigOption("background", "w")
+pg.setConfigOption("foreground", "k")
+
 
 class UserInterface(QtWidgets.QMainWindow):
     def __init__(self):
@@ -40,6 +43,7 @@ class UserInterface(QtWidgets.QMainWindow):
         self.porttext = QtWidgets.QLabel("Ports")
         grid.addWidget(self.porttext, 0, 0)
         self.portcombobox = QtWidgets.QComboBox()
+        self.portcombobox.addItems(list_resources())
         grid.addWidget(self.portcombobox, 0, 1)
         set_port_button = QtWidgets.QPushButton("Refresh ports")
         grid.addWidget(set_port_button, 0, 2)
@@ -50,13 +54,17 @@ class UserInterface(QtWidgets.QMainWindow):
         grid.addWidget(self.starttext, 0, 3)
         self.startdoublespin = QtWidgets.QDoubleSpinBox()
         self.startdoublespin.setMinimum(0)
+        self.startdoublespin.setMaximum(3.3)
+        self.startdoublespin.setValue(0)
         grid.addWidget(self.startdoublespin, 0, 4)
 
         # Stop button, doublespin
         self.stoptext = QtWidgets.QLabel("Stop")
         grid.addWidget(self.stoptext, 1, 3)
         self.stopdoublespin = QtWidgets.QDoubleSpinBox()
+        self.stopdoublespin.setMinimum(0)
         self.stopdoublespin.setMaximum(3.3)
+        self.stopdoublespin.setValue(3.3)
         grid.addWidget(self.stopdoublespin, 1, 4)
 
         # Stepsize, doublespin
@@ -64,6 +72,8 @@ class UserInterface(QtWidgets.QMainWindow):
         grid.addWidget(self.steptext, 2, 3)
         self.stepdoublespin = QtWidgets.QDoubleSpinBox()
         self.stepdoublespin.setMaximum(3.3)
+        self.stepdoublespin.setDecimals(4)
+        self.stepdoublespin.setValue(0.0032)
         grid.addWidget(self.stepdoublespin, 2, 4)
 
         # Output, text box with save button, save button could be removed as new file name would be read when measurements start
@@ -79,7 +89,7 @@ class UserInterface(QtWidgets.QMainWindow):
         self.repeattext = QtWidgets.QLabel("Repeat")
         grid.addWidget(self.repeattext, 2, 0)
         self.repeatspinbox = QtWidgets.QSpinBox()
-        self.repeatspinbox.setMinimum(0)
+        self.repeatspinbox.setMinimum(1)
         grid.addWidget(self.repeatspinbox, 2, 1)
 
         # Save?, boolean trigger, default to true
@@ -97,9 +107,7 @@ class UserInterface(QtWidgets.QMainWindow):
         self.output = self.output_linebox
 
     def refresh_ports(self):
-        for x in range(len(list_resources())):
-            port = ArduinoDevice.get_identification(list_resources()[x])
-            self.portcombobox.addItem(port)
+        self.portcombobox.addItems(list_resources())
 
     def save_toggle(self):
         """Hard coded toggle for save or not save the measurements. There is probably a widget for this, but this works as well"""
@@ -122,6 +130,7 @@ class UserInterface(QtWidgets.QMainWindow):
             start=start, stop=stop, repeat=repeat, stepsize=step
         )
 
+        # copied from run_experiment
         L_voltage_AVG = measurements[0]
         L_current_AVG = measurements[1]
         L_STD_V = measurements[2]
@@ -137,10 +146,18 @@ class UserInterface(QtWidgets.QMainWindow):
             markersize=0,
         )
 
-        # data zit verstopt achter errorbars door hoge concentratie punten
-        plt.scatter(L_voltage_AVG, L_current_AVG, label="Data", s=10, alpha=0.7)
-        plt.legend()
-        plt.show()
+        self.plot_widget.plot(
+            L_voltage_AVG, L_current_AVG, pen=None, symbolSize=5, symbol="o"
+        )
+        error_bars = pg.ErrorBarItem(
+            voltage=L_voltage_AVG,
+            current=L_current_AVG,
+            width=2 * L_STD_V,
+            height=2 * L_STD_I,
+        )
+        self.plot_widget.addItem(error_bars)
+        self.plot_widget.setLabel("bottom", "Voltage [V]")
+        self.plot_widget.setLabel("left", "Current [A]")
 
 
 def main():
