@@ -174,6 +174,8 @@ class UserInterface(QtWidgets.QMainWindow):
         Clicking scan will run the experiment with the default, optimal values (the current stepsize is the smallest stepsize)
         The graph that used to be empty automatically gets updated, and if the user checked "Save measurements?", the measurements will automatically be saved in the file and at the location that the user gave beforehand.
         """
+        self.plot_widget.clear()
+
         selected_port = self.portcombobox.currentText()
         start = self.startdoublespin.value()
         stop = self.stopdoublespin.value()
@@ -193,13 +195,13 @@ class UserInterface(QtWidgets.QMainWindow):
         self.plot_widget.plot(
             self.L_voltage_AVG, self.L_current_AVG, pen=None, symbolSize=5, symbol="o"
         )
-        error_bars = pg.ErrorBarItem(
+        self.error_bars = pg.ErrorBarItem(
             voltage=self.L_voltage_AVG,
             current=self.L_current_AVG,
             width=2 * self.L_STD_V,
             height=2 * self.L_STD_I,
         )
-        self.plot_widget.addItem(error_bars)
+        self.plot_widget.addItem(self.error_bars)
         self.plot_widget.setLabel("bottom", "Voltage [V]")
         self.plot_widget.setLabel("left", "Current [A]")
 
