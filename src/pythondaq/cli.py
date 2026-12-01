@@ -1,3 +1,8 @@
+"""Command Line Interface
+
+This module allows the user to run the diode experiment via a terminal, using intuitive commands and autofilled default commands if not all commands are used
+"""
+
 import csv
 
 import click

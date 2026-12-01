@@ -1,3 +1,8 @@
+"""Coded view
+
+This module allows the user to run the diode experiment by running this module. The parameters of this experiment have to be set by changing variables in this module.
+"""
+
 import csv
 
 import matplotlib.pyplot as plt

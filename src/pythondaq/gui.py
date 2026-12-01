@@ -1,3 +1,9 @@
+"""Graphical User Interface
+
+This module allows the user to run the diode experiment via a Graphical User Interface, which is the most user friendly.
+More explanation on how the GUI works follows in the docstring of the class
+"""
+
 import csv
 import sys
 
