@@ -60,7 +60,7 @@ class UserInterface(QtWidgets.QMainWindow):
         set_port_button.clicked.connect(self.refresh_ports)
 
         # Start button, doublespin
-        self.starttext = QtWidgets.QLabel("Start")
+        self.starttext = QtWidgets.QLabel("Start [V]")
         grid.addWidget(self.starttext, 0, 3)
         self.startdoublespin = QtWidgets.QDoubleSpinBox()
         self.startdoublespin.setMinimum(0)
@@ -69,7 +69,7 @@ class UserInterface(QtWidgets.QMainWindow):
         grid.addWidget(self.startdoublespin, 0, 4)
 
         # Stop button, doublespin
-        self.stoptext = QtWidgets.QLabel("Stop")
+        self.stoptext = QtWidgets.QLabel("Stop [V]")
         grid.addWidget(self.stoptext, 1, 3)
         self.stopdoublespin = QtWidgets.QDoubleSpinBox()
         self.stopdoublespin.setMinimum(0)
@@ -78,7 +78,7 @@ class UserInterface(QtWidgets.QMainWindow):
         grid.addWidget(self.stopdoublespin, 1, 4)
 
         # Stepsize, doublespin
-        self.steptext = QtWidgets.QLabel("Stepsize")
+        self.steptext = QtWidgets.QLabel("Stepsize [V]")
         grid.addWidget(self.steptext, 2, 3)
         self.stepdoublespin = QtWidgets.QDoubleSpinBox()
         self.stepdoublespin.setMaximum(3.3)
@@ -114,7 +114,10 @@ class UserInterface(QtWidgets.QMainWindow):
 
     @Slot()
     def popup(self):
-        # Get the filename selected by the user
+        """Save directory selection popup
+
+        This function allows the user to set the name and location of the file where the measurements will be saved, if desired.
+        """
         self.file_name, _ = QtWidgets.QFileDialog.getSaveFileName(
             filter="CSV files (*.csv)"
         )
@@ -122,10 +125,18 @@ class UserInterface(QtWidgets.QMainWindow):
         self.output_linebox.setText("Save location set!")
 
     def refresh_ports(self):
+        """Ports list refresh
+
+        This function refreshes the list of connected devices. Useful for when the user connects a device after the GUI is opened.
+        """
         self.portcombobox.addItems(list_resources())
 
     def save_toggle(self):
-        """Hard coded toggle for save or not save the measurements. There is probably a widget for this, but this works as well"""
+        """Save measurements
+
+        This function checks if the user desires the measurements to be saved at the location and with the name that was given earlier in the popup window.
+        Reads the checkbox "Save measurements?"
+        """
         if self.save_button.isChecked():
             # Save the data to this file
             with open(self.file_name, "w", newline="") as csvfile:
@@ -148,6 +159,12 @@ class UserInterface(QtWidgets.QMainWindow):
             pass
 
     def scan(self):
+        """Running the experiment
+
+        This function allows the user to initiate the diode experiment via the "Scan" button, using the current values displayed on the screen.
+        Clicking scan will run the experiment with the default, optimal values (the current stepsize is the smallest stepsize)
+        The graph that used to be empty automatically gets updated, and if the user checked "Save measurements?", the measurements will automatically be saved in the file and at the location that the user gave beforehand.
+        """
         selected_port = self.portcombobox.currentText()
         start = self.startdoublespin.value()
         stop = self.stopdoublespin.value()
@@ -184,6 +201,10 @@ class UserInterface(QtWidgets.QMainWindow):
 
 
 def main():
+    """Terminal command
+
+    This function allows the user to start the gui via a Python terminal (or even another terminal), using the command "gui"
+    """
     app = QtWidgets.QApplication(sys.argv)
     ui = UserInterface()
     ui.show()
