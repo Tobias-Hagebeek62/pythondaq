@@ -3,10 +3,6 @@
 This module contains multiple functions that can be used to run an experiment with an Arduino and a connected circuit.
 """
 
-import numpy as np
-
-# nodig voor de "mock-arduino"
-import pandas as pd
 import pyvisa
 
 conversie = 1023 / 3.3  # van voltage naar ADC
