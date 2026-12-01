@@ -17,7 +17,13 @@ conversie = 1023 / 3.3  # van voltage naar ADC
 
 @click.group()
 def cmd_group():
-    pass
+    """Command group
+
+    This group of commands allows the user to set values for "self", which allows the user to use multiple functions.
+    Be sure to check how to call certain commands, like --search, to not get an error that the command doesn't exist.
+    Additionally, sets of commands are linked to certain functions, which have to be typed first, like:
+    diode {function} {commands}
+    """
 
 
 @cmd_group.command("list")
