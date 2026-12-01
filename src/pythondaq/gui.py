@@ -28,6 +28,9 @@ class UserInterface(QtWidgets.QMainWindow):
     Additionally, the save checkbox has to be checked in order to actually save these measurements, otherwise only a plot gets made.
 
     Subclass of QtWidgets, no argument necessary to run, just type gui in the terminal.
+
+    One error appears when the user refreshes ports after disconnecting all devices, as the program then starts to infinitely look for devices.
+    So if you wish to disconnect all devices, close the GUI and re-open
     """
 
     def __init__(self):
