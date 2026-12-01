@@ -138,6 +138,7 @@ class UserInterface(QtWidgets.QMainWindow):
 
         This function refreshes the list of connected devices. Useful for when the user connects a device after the GUI is opened.
         """
+        self.portcombobox.clear()
         self.portcombobox.addItems(list_resources())
 
     def save_toggle(self):
