@@ -31,71 +31,65 @@ class UserInterface(QtWidgets.QMainWindow):
         self.plot_widget = pg.PlotWidget()
         vbox.addWidget(self.plot_widget)
 
-        # create horizontal layouts
-        # 4 hboxes as I have 8 variables spread over 2 lines
-        hbox = QtWidgets.QHBoxLayout()
-        vbox.addLayout(hbox)
-        hbox2 = QtWidgets.QHBoxLayout()
-        vbox.addLayout(hbox2)
-        hbox3 = QtWidgets.QHBoxLayout()
-        vbox.addLayout(hbox3)
-        hbox4 = QtWidgets.QHBoxLayout()
-        vbox.addLayout(hbox4)
+        # create grid which gives a way sharper look
+        # using grid.addWidget(widget, row, column)
+        grid = QtWidgets.QGridLayout()
+        vbox.addLayout(grid)
 
         # Ports button, lijst aan elementen, refreshen met knop
         self.porttext = QtWidgets.QLabel("Ports")
-        hbox.addWidget(self.porttext)
+        grid.addWidget(self.porttext, 0, 0)
         self.portcombobox = QtWidgets.QComboBox()
-        hbox.addWidget(self.portcombobox)
+        grid.addWidget(self.portcombobox, 0, 1)
         set_port_button = QtWidgets.QPushButton("Refresh ports")
-        hbox.addWidget(set_port_button)
+        grid.addWidget(set_port_button, 0, 2)
         set_port_button.clicked.connect(self.refresh_ports)
 
         # Start button, doublespin
         self.starttext = QtWidgets.QLabel("Start")
-        hbox.addWidget(self.starttext)
+        grid.addWidget(self.starttext, 0, 3)
         self.startdoublespin = QtWidgets.QDoubleSpinBox()
         self.startdoublespin.setMinimum(0)
-        hbox.addWidget(self.startdoublespin)
+        grid.addWidget(self.startdoublespin, 0, 4)
 
         # Stop button, doublespin
         self.stoptext = QtWidgets.QLabel("Stop")
-        hbox2.addWidget(self.stoptext)
+        grid.addWidget(self.stoptext, 1, 3)
         self.stopdoublespin = QtWidgets.QDoubleSpinBox()
         self.stopdoublespin.setMaximum(3.3)
-        hbox2.addWidget(self.stopdoublespin)
+        grid.addWidget(self.stopdoublespin, 1, 4)
 
         # Stepsize, doublespin
         self.steptext = QtWidgets.QLabel("Stepsize")
-        hbox3.addWidget(self.steptext)
+        grid.addWidget(self.steptext, 2, 3)
         self.stepdoublespin = QtWidgets.QDoubleSpinBox()
         self.stepdoublespin.setMaximum(3.3)
-        hbox3.addWidget(self.stepdoublespin)
+        grid.addWidget(self.stepdoublespin, 2, 4)
 
         # Output, text box with save button, save button could be removed as new file name would be read when measurements start
         self.outputtext = QtWidgets.QLabel("Output (.csv)")
-        hbox2.addWidget(self.outputtext)
+        grid.addWidget(self.outputtext, 1, 0)
         self.output_linebox = QtWidgets.QLineEdit()
-        hbox2.addWidget(self.output_linebox)
+        grid.addWidget(self.output_linebox, 1, 1)
         set_output_button = QtWidgets.QPushButton("Set")
-        hbox2.addWidget(set_output_button)
+        grid.addWidget(set_output_button, 1, 2)
         set_output_button.clicked.connect(self.set_output)
 
         # Repeat, spinbox
         self.repeattext = QtWidgets.QLabel("Repeat")
-        hbox3.addWidget(self.repeattext)
+        grid.addWidget(self.repeattext, 2, 0)
         self.repeatspinbox = QtWidgets.QSpinBox()
         self.repeatspinbox.setMinimum(0)
-        hbox3.addWidget(self.repeatspinbox)
+        grid.addWidget(self.repeatspinbox, 2, 1)
 
         # Save?, boolean trigger, default to true
         self.save = "Save"
         self.save_button = QtWidgets.QPushButton(f"{self.save} (click to toggle)")
-        hbox3.addWidget(self.save_button)
+        grid.addWidget(self.save_button, 2, 2)
         self.save_button.clicked.connect(self.save_toggle)
 
         self.scan_button = QtWidgets.QPushButton("Scan")
-        hbox3.addWidget(self.scan_button)
+        grid.addWidget(self.scan_button, 3, 4)
         self.scan_button.clicked.connect(self.scan)
 
     @Slot()
